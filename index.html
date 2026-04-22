@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>India House Price Predictor</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: rgba(17, 24, 39, 0.88);
+      --card-border: rgba(148, 163, 184, 0.18);
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-strong: #0ea5e9;
+      --success: #34d399;
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.18), transparent 30%),
+                  radial-gradient(circle at top right, rgba(52, 211, 153, 0.14), transparent 28%),
+                  linear-gradient(160deg, #020617 0%, var(--bg) 40%, #0b1120 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .hero, .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .hero {
+      padding: 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto -80px -80px auto;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.24), transparent 70%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(14, 165, 233, 0.12);
+      color: #bae6fd;
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    h1 {
+      margin: 18px 0 12px;
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      line-height: 1.04;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 56ch;
+      color: var(--muted);
+      font-size: 1.02rem;
+      line-height: 1.7;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 28px;
+    }
+
+    .stat {
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.1rem;
+      margin-bottom: 4px;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .card {
+      padding: 26px;
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 1.6rem;
+    }
+
+    .card .subtitle {
+      margin: 0 0 22px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    form {
+      display: grid;
+      gap: 14px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 0.92rem;
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(15, 23, 42, 0.82);
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: rgba(56, 189, 248, 0.9);
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.14);
+      transform: translateY(-1px);
+    }
+
+    select {
+      cursor: pointer;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease, background 0.2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.7;
+      transform: none;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      color: #06121f;
+      box-shadow: 0 14px 34px rgba(14, 165, 233, 0.25);
+      flex: 1;
+    }
+
+    .secondary {
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .result, .error {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 16px;
+      display: none;
+      line-height: 1.6;
+    }
+
+    .result {
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      color: #d1fae5;
+    }
+
+    .error {
+      background: rgba(248, 113, 113, 0.12);
+      border: 1px solid rgba(248, 113, 113, 0.28);
+      color: #fee2e2;
+    }
+
+    .loading {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(6, 18, 31, 0.25);
+      border-top-color: rgba(6, 18, 31, 0.95);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 900px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 14px;
+      }
+
+      .hero, .card {
+        padding: 20px;
+        border-radius: 20px;
+      }
+
+      .grid, .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        flex-direction: column;
+      }
+
+      .primary {
+        width: 100%;
+      }
+
+      h1 {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">India House Predictor</div>
+      <h1>Predict property prices across major Indian cities.</h1>
+      <p>
+        Enter property details below and get an instant AI-powered price estimate.
+        Our model is trained on realistic data from Bangalore, Mumbai, Delhi,
+        Hyderabad, Chennai, Pune, and Kolkata.
+      </p>
+
+      <div class="stats">
+        <div class="stat">
+          <strong>Random Forest</strong>
+          <span>ML model trained on 5000 properties</span>
+        </div>
+        <div class="stat">
+          <strong>7 Major Cities</strong>
+          <span>Covers India's top real estate markets</span>
+        </div>
+        <div class="stat">
+          <strong>Instant Estimates</strong>
+          <span>Results in ₹ Lakhs and ₹ Crores</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Enter Property Details</h2>
+      <p class="subtitle">Fill in the form below to get your price estimate.</p>
+
+      <form id="predictForm">
+        <div class="grid">
+          <div>
+            <label for="city">City</label>
+            <select id="city" name="city" required onchange="updateLocalities()">
+              <option value="">Select City</option>
+              <option value="Bangalore">Bangalore</option>
+              <option value="Mumbai">Mumbai</option>
+              <option value="Delhi">Delhi</option>
+              <option value="Hyderabad">Hyderabad</option>
+              <option value="Chennai">Chennai</option>
+              <option value="Pune">Pune</option>
+              <option value="Kolkata">Kolkata</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="locality">Locality</label>
+            <select id="locality" name="locality" required>
+              <option value="">Select City First</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="bhk">BHK</label>
+            <select id="bhk" name="bhk" required>
+              <option value="">Select BHK</option>
+              <option value="1">1 BHK</option>
+              <option value="2">2 BHK</option>
+              <option value="3">3 BHK</option>
+              <option value="4">4 BHK</option>
+              <option value="5">5 BHK</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="area_sqft">Area (sq ft)</label>
+            <input id="area_sqft" name="area_sqft" type="number" placeholder="e.g., 1200" min="300" max="5000" step="10" required />
+          </div>
+
+          <div>
+            <label for="bathrooms">Bathrooms</label>
+            <select id="bathrooms" name="bathrooms" required>
+              <option value="">Select</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="floor">Floor</label>
+            <input id="floor" name="floor" type="number" placeholder="e.g., 5" min="1" max="20" required />
+          </div>
+
+          <div>
+            <label for="total_floors">Total Floors</label>
+            <input id="total_floors" name="total_floors" type="number" placeholder="e.g., 10" min="1" max="30" required />
+          </div>
+
+          <div>
+            <label for="age_of_property">Age (years)</label>
+            <input id="age_of_property" name="age_of_property" type="number" placeholder="e.g., 5" min="0" max="40" required />
+          </div>
+
+          <div>
+            <label for="furnishing">Furnishing</label>
+            <select id="furnishing" name="furnishing" required>
+              <option value="">Select</option>
+              <option value="Unfurnished">Unfurnished</option>
+              <option value="Semi-Furnished">Semi-Furnished</option>
+              <option value="Fully Furnished">Fully Furnished</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="parking">Parking Spots</label>
+            <select id="parking" name="parking" required>
+              <option value="">Select</option>
+              <option value="0">0</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="primary" id="predictBtn" type="submit">Get Price Estimate</button>
+          <button class="secondary" type="button" id="resetBtn">Reset</button>
+        </div>
+      </form>
+
+      <div class="result" id="resultBox"></div>
+      <div class="error" id="errorBox"></div>
+    </section>
+  </main>
+
+  <script>
+    // Map cities to their localities
+    const cityLocalities = {
+      "Bangalore": ["Whitefield", "Koramangala", "Indiranagar", "Ulsoor", "Jayanagar", "BTM Layout"],
+      "Mumbai": ["Andheri", "Bandra", "Worli", "Marine Drive", "Borivali", "Thane"],
+      "Delhi": ["South Delhi", "Dwarka", "Rohini", "Noida", "Gurgaon", "Vasant Kunj"],
+      "Hyderabad": ["Hitech City", "Jubilee Hills", "Madhapur", "Secunderabad", "Kukatpally", "Dilsukhnagar"],
+      "Chennai": ["T Nagar", "Anna Nagar", "Mylapore", "Velachery", "Adyar", "Besant Nagar"],
+      "Pune": ["Hinjewadi", "Kalyani Nagar", "Baner", "Viman Nagar", "Pune City", "Kharadi"],
+      "Kolkata": ["Salt Lake", "Alipore", "Ballygunge", "New Town", "Rajarhat", "Bhowanipore"]
+    };
+
+    const form = document.getElementById("predictForm");
+    const predictBtn = document.getElementById("predictBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const resultBox = document.getElementById("resultBox");
+    const errorBox = document.getElementById("errorBox");
+    const citySelect = document.getElementById("city");
+    const localitySelect = document.getElementById("locality");
+
+    // Update localities dropdown when city changes
+    function updateLocalities() {
+      const selectedCity = citySelect.value;
+      localitySelect.innerHTML = "";
+
+      if (!selectedCity) {
+        const option = document.createElement("option");
+        option.value = "";
+        option.textContent = "Select City First";
+        localitySelect.appendChild(option);
+        return;
+      }
+
+      const localities = cityLocalities[selectedCity] || [];
+      localities.forEach(locality => {
+        const option = document.createElement("option");
+        option.value = locality;
+        option.textContent = locality;
+        localitySelect.appendChild(option);
+      });
+    }
+
+    function showError(message) {
+      errorBox.textContent = message;
+      errorBox.style.display = "block";
+      resultBox.style.display = "none";
+    }
+
+    function showResult(message) {
+      resultBox.innerHTML = message;
+      resultBox.style.display = "block";
+      errorBox.style.display = "none";
+    }
+
+    function setLoading(isLoading) {
+      predictBtn.disabled = isLoading;
+      if (isLoading) {
+        predictBtn.innerHTML = '<span class="loading"><span class="spinner"></span>Predicting...</span>';
+      } else {
+        predictBtn.textContent = "Get Price Estimate";
+      }
+    }
+
+    function getFormData() {
+      const formData = new FormData(form);
+      const payload = {
+        city: formData.get("city"),
+        locality: formData.get("locality"),
+        bhk: parseInt(formData.get("bhk")),
+        area_sqft: parseInt(formData.get("area_sqft")),
+        bathrooms: parseInt(formData.get("bathrooms")),
+        floor: parseInt(formData.get("floor")),
+        total_floors: parseInt(formData.get("total_floors")),
+        age_of_property: parseInt(formData.get("age_of_property")),
+        furnishing: formData.get("furnishing"),
+        parking: parseInt(formData.get("parking")),
+      };
+      return payload;
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      errorBox.style.display = "none";
+      resultBox.style.display = "none";
+
+      const payload = getFormData();
+
+      // Basic validation
+      if (!payload.city || !payload.locality || !payload.bhk) {
+        showError("Please fill in all required fields.");
+        return;
+      }
+
+      try {
+        setLoading(true);
+
+        const response = await fetch("/predict", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(payload),
+        });
+
+        const responseText = await response.text();
+        let data = {};
+
+        if (responseText) {
+          try {
+            data = JSON.parse(responseText);
+          } catch (parseError) {
+            if (!response.ok) {
+              throw new Error(responseText || "Prediction failed.");
+            }
+            throw new Error("The server returned an unexpected response.");
+          }
+        }
+
+        if (!response.ok) {
+          throw new Error(data.error || responseText || "Prediction failed.");
+        }
+
+        const lakhs = data.predicted_price_lakhs;
+        const crores = data.predicted_price_crores;
+        showResult(
+          `<strong>Estimated Price:</strong><br/>₹ ${lakhs.toLocaleString('en-IN')} Lakhs<br/>₹ ${crores.toLocaleString('en-IN')} Crores`
+        );
+      } catch (error) {
+        showError(error.message || "Something went wrong while calling the API.");
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    resetBtn.addEventListener("click", () => {
+      form.reset();
+      localitySelect.innerHTML = '<option value="">Select City First</option>';
+      resultBox.style.display = "none";
+      errorBox.style.display = "none";
+    });
+  </script>
+</body>
+</html>
